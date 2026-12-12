@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: puravi
+          POSTGRES_PASSWORD: puravi_test_password
+          POSTGRES_DB: puravi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://puravi:puravi_test_password@localhost:5432/puravi_test?schema=public
+      STOREFRONT_ORIGIN: http://localhost:5173
+      ADMIN_ORIGIN: http://localhost:5174
+      JWT_CUSTOMER_SECRET: ci_customer_jwt_secret_minimum_32_characters_long
+      JWT_CUSTOMER_REFRESH_SECRET: ci_customer_refresh_secret_minimum_32_chars_long
+      JWT_ADMIN_SECRET: ci_admin_jwt_secret_minimum_32_characters_long_xx
+      JWT_ADMIN_REFRESH_SECRET: ci_admin_refresh_secret_minimum_32_chars_long_xx
+      TOTP_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      RAZORPAY_KEY_ID: rzp_test_ci
+      RAZORPAY_KEY_SECRET: rzp_test_secret_ci
+      RAZORPAY_WEBHOOK_SECRET: rzp_webhook_secret_ci
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
+      SMTP_SECURE: 'false'
+      EMAIL_FROM: PURAVI <no-reply@puravi.local>
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Security audit
+        run: npm audit --audit-level=high
+
+      - name: Prisma generate & migrate
+        working-directory: apps/api
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm run test
+
+      - name: Build all workspaces
+        run: npm run build

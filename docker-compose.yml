@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: puravi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: puravi
+      POSTGRES_PASSWORD: puravi_dev_password
+      POSTGRES_DB: puravi_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - puravi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U puravi -d puravi_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: puravi-mailpit
+    restart: unless-stopped
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+volumes:
+  puravi_pgdata:
