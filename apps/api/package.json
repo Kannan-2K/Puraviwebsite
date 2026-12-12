@@ -33,7 +33,7 @@
     "otplib": "^12.0.1",
     "pdfkit": "^0.16.0",
     "pino": "^9.5.0",
-    "pino-http": "^10.3.0",
+    "pino-http": "^11.0.0",
     "razorpay": "^2.9.5",
     "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
