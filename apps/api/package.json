@@ -31,7 +31,7 @@
     "jsonwebtoken": "^9.0.2",
     "nodemailer": "^10.6.6",
     "otplib": "^12.0.1",
-    "pdfkit": "^0.16.0",
+    "pdfkit": "^0.21.0",
     "pino": "^9.5.0",
     "pino-http": "^10.3.0",
     "razorpay": "^2.9.5",
